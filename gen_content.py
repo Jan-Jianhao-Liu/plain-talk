@@ -4,13 +4,13 @@
 素材联动：读取上一级 archive_store.json 的近期论文，作为「延伸阅读」跳转源，实现两站联动。
 幂等：若当日已生成则跳过。
 """
-import json, os, time, urllib.request, urllib.parse, re
+import json, os, time, urllib.request, urllib.parse, re, gzip
 from datetime import datetime, timezone, timedelta
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 STORE = os.path.join(HERE, 'plain_store.json')
 ARCHIVE_STORE = os.path.join(os.path.dirname(HERE), 'archive_store.json')
-AIHOT = 'https://aihot.virxact.com/api/v1/items'
+AIHOT = 'https://aihot.news/api/v1/items'
 UA = 'aihot-skill/1.2.1 (+https://aihot.virxact.com/aihot-skill/)'
 OLLAMA = 'http://127.0.0.1:11434/api/chat'
 MODEL = 'qwen3.5:4b'
@@ -203,10 +203,13 @@ def fetch_aihot_news(limit=60):
     """拉 AI HOT 资讯池（非论文），按时间倒序。"""
     params = {'mode': 'all', 'window': '7d', 'limit': str(limit)}
     url = AIHOT + '?' + urllib.parse.urlencode(params)
-    req = urllib.request.Request(url, headers={'User-Agent': UA})
+    req = urllib.request.Request(url, headers={'User-Agent': UA, 'Accept-Encoding': 'gzip'})
     try:
         with urllib.request.urlopen(req, timeout=30) as r:
-            data = json.load(r)
+            raw = r.read()
+            if r.headers.get('Content-Encoding') == 'gzip':
+                raw = gzip.decompress(raw)
+            data = json.loads(raw)
     except Exception as e:
         print(f'  aihot news fetch failed: {e}', flush=True)
         return []
