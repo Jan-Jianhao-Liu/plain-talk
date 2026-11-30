@@ -11,7 +11,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 STORE = os.path.join(HERE, 'plain_store.json')
 ARCHIVE_STORE = os.path.join(os.path.dirname(HERE), 'archive_store.json')
 AIHOT = 'https://aihot.news/api/v1/items'
-UA = 'aihot-skill/1.2.1 (+https://aihot.virxact.com/aihot-skill/)'
+UA = 'aihot-api/2.0.0'
 OLLAMA = 'http://127.0.0.1:11434/api/chat'
 MODEL = 'qwen3.5:4b'
 SH = timezone(timedelta(hours=8))
